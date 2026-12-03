@@ -1,0 +1,468 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f3eb">
+<title>My Family Phone</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #f7f3eb;
+  color: #292929;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  padding: 24px 18px 12px;
+  text-align: center;
+}
+
+h1 { font-size: 30px; margin: 5px; }
+h2 { font-size: 26px; }
+p { font-size: 19px; line-height: 1.5; }
+
+#date {
+  font-size: 20px;
+  color: #555;
+}
+
+main {
+  max-width: 600px;
+  margin: auto;
+  padding: 12px 18px 40px;
+}
+
+button {
+  border: none;
+  border-radius: 18px;
+  padding: 22px 12px;
+  font-size: 21px;
+  font-weight: bold;
+  cursor: pointer;
+  color: #222;
+  min-height: 85px;
+}
+
+button:focus, a:focus {
+  outline: 4px solid #222;
+  outline-offset: 3px;
+}
+
+.home-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.home-grid button { min-height: 125px; }
+
+.call { background: #d8e9f5; }
+.messages { background: #f5dfd4; }
+.photos { background: #e1ebd9; }
+.calendar { background: #eae1f3; }
+.family { background: #f6ebcb; }
+.back {
+  background: #e2e2e2;
+  width: 100%;
+  margin: 15px 0;
+  min-height: 60px;
+}
+
+.card {
+  background: white;
+  border-radius: 18px;
+  padding: 18px;
+  margin: 14px 0;
+}
+
+.contact {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.contact img {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #ddd;
+}
+
+.contact a {
+  font-size: 23px;
+  color: #245d84;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.message {
+  background: #fff;
+  padding: 20px;
+  margin: 15px 0;
+  border-radius: 18px;
+  font-size: 21px;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 17px;
+  font-size: 19px;
+  border: 2px solid #aaa;
+  border-radius: 12px;
+  margin: 10px 0;
+}
+
+.action {
+  background: #d8e9f5;
+  width: 100%;
+  margin: 8px 0;
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.photo-grid img {
+  width: 100%;
+  border-radius: 14px;
+}
+
+.hidden { display: none; }
+
+footer {
+  text-align: center;
+  padding: 20px;
+  font-size: 16px;
+  color: #666;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1 id="greeting">Hello!</h1>
+  <div id="date"></div>
+</header>
+
+<main>
+
+<!-- HOME -->
+<section id="home">
+  <h2>What would you like to do?</h2>
+
+  <div class="home-grid">
+    <button class="call" onclick="show('family')">
+      📞<br>CALL FAMILY
+    </button>
+
+    <button class="messages" onclick="show('messages')">
+      💌<br>MESSAGES
+    </button>
+
+    <button class="photos" onclick="show('photos')">
+      📷<br>MY PHOTOS
+    </button>
+
+    <button class="calendar" onclick="show('calendar')">
+      📅<br>MY CALENDAR
+    </button>
+  </div>
+
+  <button class="family action" onclick="show('family')">
+    ❤️ MY FAMILY
+  </button>
+</section>
+
+<!-- FAMILY -->
+<section id="family" class="hidden">
+  <h2>Call Someone</h2>
+  <p>Touch a family member's name to call.</p>
+  <div id="contacts"></div>
+  <button class="action" onclick="show('add-contact')">
+    + ADD FAMILY MEMBER
+  </button>
+  <button class="back" onclick="show('home')">← HOME</button>
+</section>
+
+<!-- ADD CONTACT -->
+<section id="add-contact" class="hidden">
+  <h2>Add Family Member</h2>
+  <input id="contactName" placeholder="Name">
+  <input id="contactPhone" placeholder="Phone number" type="tel">
+  <button class="action" onclick="addContact()">SAVE CONTACT</button>
+  <button class="back" onclick="show('family')">← BACK</button>
+</section>
+
+<!-- MESSAGES -->
+<section id="messages" class="hidden">
+  <h2>My Messages</h2>
+  <p>Here are your family messages.</p>
+  <div id="messageList"></div>
+  <button class="back" onclick="show('home')">← HOME</button>
+</section>
+
+<!-- PHOTOS -->
+<section id="photos" class="hidden">
+  <h2>My Photos ❤️</h2>
+  <p>Enjoy your family pictures.</p>
+
+  <input type="file" id="photoUpload" accept="image/*" multiple>
+  <div class="photo-grid" id="photoGrid"></div>
+
+  <button class="back" onclick="show('home')">← HOME</button>
+</section>
+
+<!-- CALENDAR -->
+<section id="calendar" class="hidden">
+  <h2>My Calendar</h2>
+  <p>Things coming up.</p>
+  <div id="events"></div>
+
+  <button class="action" onclick="show('add-event')">
+    + ADD APPOINTMENT
+  </button>
+
+  <button class="back" onclick="show('home')">← HOME</button>
+</section>
+
+<!-- ADD EVENT -->
+<section id="add-event" class="hidden">
+  <h2>Add Appointment</h2>
+  <input id="eventName" placeholder="What is happening?">
+  <input id="eventDate" type="date">
+  <input id="eventTime" type="time">
+
+  <button class="action" onclick="addEvent()">SAVE APPOINTMENT</button>
+  <button class="back" onclick="show('calendar')">← BACK</button>
+</section>
+
+</main>
+
+<footer>
+  Made with ❤️ for family
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function show(id) {
+  document.querySelectorAll('main section').forEach(s => {
+    s.classList.add('hidden');
+  });
+  $(id).classList.remove('hidden');
+}
+
+function getData(key, fallback) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function saveData(key, value) {
+  localStorage.setItem(key, JSON.stringify(value));
+}
+
+const contacts = getData('contacts', [
+  {name:'Daughter', phone:'', image:''},
+  {name:'Son', phone:'', image:''},
+  {name:'Granddaughter', phone:'', image:''}
+]);
+
+const messages = getData('messages', [
+  {name:'Daughter', text:'Hi Mom! Hope you are having a lovely day. Love you!'},
+  {name:'Granddaughter', text:'Thinking of you! Sending you a big hug.'}
+]);
+
+const events = getData('events', [
+  {name:'Lunch with family', date:'2026-12-03', time:'12:00'}
+]);
+
+function renderContacts() {
+  $('contacts').innerHTML = '';
+
+  contacts.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'card contact';
+
+    const img = document.createElement('img');
+    img.alt = c.name;
+    img.src = c.image || 'data:image/svg+xml,' +
+      encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#d8e9f5"/><text x="50" y="65" text-anchor="middle" font-size="48">❤️</text></svg>');
+
+    const info = document.createElement('div');
+    const name = document.createElement('strong');
+    name.style.fontSize = '22px';
+    name.textContent = c.name;
+
+    const link = document.createElement('a');
+    link.href = c.phone ? 'tel:' + c.phone : '#';
+    link.textContent = c.phone ? '📞 CALL' : 'Add phone number';
+    if (!c.phone) link.onclick = e => {
+      e.preventDefault();
+      alert('Please add this family member’s phone number.');
+    };
+
+    info.append(name, document.createElement('br'), link);
+    div.append(img, info);
+    $('contacts').append(div);
+  });
+}
+
+function addContact() {
+  const name = $('contactName').value.trim();
+  const phone = $('contactPhone').value.trim();
+
+  if (!name || !phone) {
+    alert('Please enter a name and phone number.');
+    return;
+  }
+
+  contacts.push({name, phone, image:''});
+  saveData('contacts', contacts);
+  $('contactName').value = '';
+  $('contactPhone').value = '';
+  renderContacts();
+  show('family');
+}
+
+function renderMessages() {
+  $('messageList').innerHTML = '';
+
+  messages.forEach(m => {
+    const card = document.createElement('div');
+    card.className = 'message';
+
+    const sender = document.createElement('strong');
+    sender.textContent = '❤️ ' + m.name;
+
+    const content = document.createElement('p');
+    content.textContent = m.text;
+
+    const read = document.createElement('button');
+    read.className = 'action';
+    read.textContent = '🔊 READ MESSAGE ALOUD';
+    read.onclick = () => {
+      if (!('speechSynthesis' in window)) {
+        alert('Read aloud is not supported on this device.');
+        return;
+      }
+      speechSynthesis.cancel();
+      speechSynthesis.speak(new SpeechSynthesisUtterance(
+        m.name + ' says: ' + m.text
+      ));
+    };
+
+    card.append(sender, content, read);
+    $('messageList').append(card);
+  });
+}
+
+$('photoUpload').addEventListener('change', async e => {
+  const files = Array.from(e.target.files);
+
+  for (const file of files) {
+    if (!file.type.startsWith('image/')) continue;
+
+    const url = URL.createObjectURL(file);
+    const img = document.createElement('img');
+    img.src = url;
+    img.alt = 'Family photo';
+
+    img.onclick = async () => {
+      if (navigator.share && navigator.canShare) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: 'A family photo'
+          });
+        } catch (err) {
+          if (err.name !== 'AbortError') {
+            alert('Sharing is not available here.');
+          }
+        }
+      } else {
+        alert('Sharing is not supported by this browser.');
+      }
+    };
+
+    $('photoGrid').append(img);
+  }
+});
+
+function renderEvents() {
+  $('events').innerHTML = '';
+
+  [...events].sort((a,b) =>
+    (a.date + a.time).localeCompare(b.date + b.time)
+  ).forEach(ev => {
+    const div = document.createElement('div');
+    div.className = 'card';
+
+    const name = document.createElement('strong');
+    name.style.fontSize = '22px';
+    name.textContent = '📅 ' + ev.name;
+
+    const date = document.createElement('p');
+    date.textContent = ev.date + ' at ' + ev.time;
+
+    div.append(name, date);
+    $('events').append(div);
+  });
+}
+
+function addEvent() {
+  const name = $('eventName').value.trim();
+  const date = $('eventDate').value;
+  const time = $('eventTime').value;
+
+  if (!name || !date || !time) {
+    alert('Please complete all appointment details.');
+    return;
+  }
+
+  events.push({name, date, time});
+  saveData('events', events);
+
+  $('eventName').value = '';
+  $('eventDate').value = '';
+  $('eventTime').value = '';
+
+  renderEvents();
+  show('calendar');
+}
+
+function updateDate() {
+  const now = new Date();
+  $('date').textContent = now.toLocaleDateString(undefined, {
+    weekday:'long',
+    month:'long',
+    day:'numeric',
+    year:'numeric'
+  });
+
+  $('greeting').textContent =
+    (now.getHours() < 12 ? 'Good morning!' :
+    now.getHours() < 18 ? 'Good afternoon!' :
+    'Good evening!');
+}
+
+renderContacts();
+renderMessages();
+renderEvents();
+updateDate();
+</script>
+
+</body>
+</html>
